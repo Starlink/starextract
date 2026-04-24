@@ -7,7 +7,7 @@
 *
 *	This file part of:	SExtractor
 *
-*	Copyright:		(C) 1993-2013 Emmanuel Bertin -- IAP/CNRS/UPMC
+*	Copyright:		(C) 1993-2015 Emmanuel Bertin -- IAP/CNRS/UPMC
 *
 *	License:		GNU General Public License
 *
@@ -22,7 +22,7 @@
 *	You should have received a copy of the GNU General Public License
 *	along with SExtractor. If not, see <http://www.gnu.org/licenses/>.
 *
-*	Last modified:		17/08/2013
+*	Last modified:		21/01/2015
 *
 *%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%*/
 /*
@@ -80,7 +80,8 @@ void	makeit()
 
   {
    checkstruct		*check;
-   picstruct		*dfield, *field,*pffield[MAXFLAG], *wfield,*dwfield;
+   picstruct		*dfield, *field,*pffield[MAXFLAG], *wfield,*dwfield,
+			*dgeofield;
    catstruct		*imacat;
    tabstruct		*imatab;
    patternstruct	*pattern;
@@ -89,7 +90,8 @@ void	makeit()
    unsigned int		modeltype;
    int			nflag[MAXFLAG], nparam2[2],
 			i, nok, ntab, next, ntabmax, forcextflag,
-			nima0,nima1, nweight0,nweight1, npsf0,npsf1, npat,npat0;
+			nima0,nima1, nweight0,nweight1, npsf0,npsf1, npat,npat0,
+			ndgeo;
 
    next = 0;
    nok = 1;
@@ -138,6 +140,7 @@ void	makeit()
     npsf0 = -1; /* selectext(prefs.psf_name[0]) */
   for (i=0; i<prefs.nfimage_name; i++)
     nflag[i] = -1; /* selectext(prefs.fimage_name[i]) */
+  ndgeo = -1;   /* selectext(prefs.dgeoimage_name); */
 
   if (prefs.psf_flag)
     {
@@ -291,8 +294,7 @@ void	makeit()
 /*---- Initial time measurement*/
   time(&thetime1);
   thecat.currext = nok+1;
-  
-  dfield = field = wfield = dwfield = NULL;
+  dfield = field = wfield = dwfield = dgeofield = NULL;
 
 /*---- Init the Detection and Measurement-images */
   if (prefs.dimage_flag)
@@ -386,6 +388,14 @@ void	makeit()
           error(EXIT_FAILURE,
                 "*Error*: Incompatible FLAG-map size in ", prefs.fimage_name[i]);
   }
+
+/*-- Init the differential geometry images */
+    if (prefs.dgeo_type != DGEO_NONE) {
+      /* Requires MEF support, not supported for simple NDFs. */
+      error(EXIT_FAILURE,
+            "*Error*: differential geometries are not supported in this build.", "");
+    }
+
 
 /*-- Compute background maps for `standard' fields */
   QPRINTF(OUTPUT, dfield? "Measurement image:"
@@ -508,9 +518,8 @@ void	makeit()
 
 /*-- Start the extraction pipeline */
   NFPRINTF(OUTPUT, "Scanning image");
-  scanimage(field, dfield, pffield, prefs.nimaflag, wfield, dwfield);
-
-  NFPRINTF(OUTPUT, "Closing files");
+  scanimage(field, dfield, pffield, prefs.nimaflag, wfield, dwfield,
+	    dgeofield);
 
 /*-- Finish the current CHECK-image processing */
   if (prefs.check_flag)
@@ -549,6 +558,8 @@ void	makeit()
       endfield(wfield);
   if (dwfield)
       endfield(dwfield);
+    if (dgeofield)
+      endfield(dgeofield);
 
     QPRINTF(OUTPUT, "      Objects: detected %-8d / sextracted %-8d        \n\n",
 	thecat.ndetect, thecat.ntotal);

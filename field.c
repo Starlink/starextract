@@ -85,12 +85,13 @@ picstruct	*newfield(char *filename, int flags, int ext)
   readimagehead(field);
 
   QPRINTF(OUTPUT, "----- %s %s\n",
-        flags&FLAG_FIELD?   "Flagging  from:" :
+       flags&DGEO_FIELD?   "Shifting  from:" :
+       (flags&FLAG_FIELD?   "Flagging  from:" :
        (flags&(RMS_FIELD|VAR_FIELD|WEIGHT_FIELD)?
                              "Weighting from:" :
        (flags&MEASURE_FIELD? "Measuring from:" :
-                            "Detecting from:")),
-        field->rfilename);
+                             "Detecting from:"))),
+       field->rfilename);
   QPRINTF(OUTPUT, "      \"%.20s\" / %s / %dx%d / %d bits\n",
         field->ident,
         field->headflag? "EXT. HEADER" : "no ext. header",
@@ -182,6 +183,7 @@ picstruct	*inheritfield(picstruct *infield, int flags)
   field->assoc = NULL;
   field->strip = NULL;
   field->fstrip = NULL;
+  field->dgeostrip[0] = field->dgeostrip[1] = NULL;
   field->reffield = infield;
   field->file = 0;            /*  PWD: was NULL, file reused as position;*/
 
@@ -199,6 +201,8 @@ void	endfield(picstruct *field)
 
   free(field->strip);
   free(field->fstrip);
+  free(field->dgeostrip[0]);
+  free(field->dgeostrip[1]);
   if (field->wcs)
     end_wcs(field->wcs);
   if (field->interp_flag)
