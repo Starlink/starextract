@@ -502,7 +502,8 @@ void	readimagehead(picstruct *field)
       }
   }
   else {
-      field->fitshead = "END                                         ";
+      char fitshead[80] = "END     ";
+      QMEMCPY( fitshead, field->fitshead, char, 80 );
       field->fitsheadsize = 1;
   }
 

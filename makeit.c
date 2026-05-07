@@ -632,7 +632,7 @@ void	makeit()
     end_xml();
 
 /* Free FITS headers (now catalogues are closed). */
-  if (field->fitsheadsize > 0) {
+  if (field->fitsheadsize > 1) {
       free(field->fitshead);
   }
 
