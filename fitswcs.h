@@ -69,6 +69,7 @@ typedef struct wcs
 extern wcsstruct	*copy_wcs(wcsstruct *wcsin);
 
 extern double		fmod_0_p360(double angle),
+			fmod_0_pmod(double angle, double mod),
 			fmod_m90_p90(double angle),
 			wcs_jacobian(wcsstruct *wcs, double *pixpos,
                                      double *jacob);
