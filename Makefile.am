@@ -38,7 +38,7 @@ SUBDIRS			= fits $(LEVDIR) wcs
 noinst_LIBRARIES        = libextractor.a libdummy.a
 libextractor_a_SOURCES	= adamprint.c userradii.c userradii.h \
                           analyse.c assoc.c astrom.c back.c bpro.c catout.c \
-			  check.c clean.c extract.c $(FFTSOURCE) field.c \
+			  check.c clean.c dgeo.c extract.c $(FFTSOURCE) field.c \
 			  filter.c fitswcs.c flag.c graph.c growth.c header.c \
 			  image.c interpolate.c makeit.c manobjlist.c \
 			  misc.c neurro.c $(PATTERNSOURCE) pc.c photom.c \
