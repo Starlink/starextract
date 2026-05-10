@@ -33,14 +33,6 @@
 
 #include	"types.h"
 
-/*----------------------- initialization flags ------------------------------
- * These are required for the ADAM version so that the need for initialization
- * (or not) of static and external variables can be flagged when an executable
- * image is run repeatedly.
-*/
-int                     initparcelout; /* initialization in parcelout */
-int                     initprintf; /* Initialization in initcat */
-
 /*----------------------- miscellaneous variables ---------------------------*/
 
 extern sexcatstruct	thecat;

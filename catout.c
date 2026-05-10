@@ -805,17 +805,10 @@ void	initcat(void)
            /*  PWD: always initialise format for writing SKYCAT fields */
            sprintf(gstr, "\t%s", key->printf);
            strcpy(key->printf, gstr);
-/*            if (!initprintf) */
-/*               { */
-/* Once and once only insert \t into k->printf */
-/*                 sprintf(gstr, "\t%s", key->printf); */
-/*                 strcpy(key->printf, gstr); */
-/*               } */
            } 
         else
            fprintf(ascfile, key->name);
         }
-      initprintf+=1;
 /*AJC endinsert*/
       fprintf(ascfile, "\n------------------\n");
       }
