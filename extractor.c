@@ -181,7 +181,7 @@ void real_extractor( int *status ) {
         /* Default parameters */
         memset( &prefs, '\0', sizeof(prefstruct) );
         prefs.nimage_name = 1;
-        prefs.image_name[0] = "image";
+	strcpy(prefs.image_name[0], "image");
 
         /* See if any KEYWORDS to be specified as parameters */
         parGet0l( "KEYWORDS", &keywords, status );
@@ -235,9 +235,9 @@ void real_extractor( int *status ) {
             argval[0] = argstr;
             argval[1] = argstr + VALUELEN;
             grpGet( igrp, 1, nim, argval, VALUELEN, status );
-            prefs.image_name[0] = argval[0];
+	    strcpy(prefs.image_name[0], argval[0]);
             if ( nim == 2 ) {
-                prefs.image_name[1] = argval[1];
+		strcpy(prefs.image_name[1], argval[1]);
             }
             prefs.nimage_name = nim;
             grpDelet( &igrp, status );
