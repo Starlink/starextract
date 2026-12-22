@@ -177,6 +177,8 @@ picstruct	*inheritfield(picstruct *infield, int flags)
 /* Copy what is important and reset the remaining */
   *field = *infield;
   field->flags = flags;
+  QMEMCPY(infield->fitshead, field->fitshead, char,
+          infield->fitsheadsize*80);
   if (infield->wcs)
     field->wcs = copy_wcs(infield->wcs);
   field->interp_flag = 0;
@@ -199,6 +201,7 @@ void	endfield(picstruct *field)
 
   {
 
+  free(field->fitshead);
   free(field->strip);
   free(field->fstrip);
   free(field->dgeostrip[0]);

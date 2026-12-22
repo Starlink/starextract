@@ -477,34 +477,34 @@ void	readimagehead(picstruct *field)
   field->origin[0] = lbnd[sigaxis[0]];
   field->origin[1] = lbnd[sigaxis[1]];
 
-  /*  Look for the FITS header and map, note never unmap, let
-   *  annul clear this resource. */
+  /*  Look for the FITS header and map it, note never unmap, let
+   *  annul clear this resource. The field keeps a copy of the header,
+   *  which endfield frees. The copy always ends with an END card, which
+   *  the output catalogues need and NDFs may not have. */
   ndfXstat( field->ndf, "FITS", &exists, &status );
-  field->fitsheadsize = 0;
-  if ( exists ) {
-      HDSLoc *fitsloc = NULL;
+  {
+      char *fitshead = NULL;
       size_t nhead = 0;
-      char *fitshead;
-      ndfXloc( field->ndf, "FITS", "READ", &fitsloc, &status );
-      datMapV( fitsloc, "_CHAR*80", "READ", (void**) &fitshead,
-               &nhead, &status );
+      if ( exists ) {
+          HDSLoc *fitsloc = NULL;
+          ndfXloc( field->ndf, "FITS", "READ", &fitsloc, &status );
+          datMapV( fitsloc, "_CHAR*80", "READ", (void**) &fitshead,
+                   &nhead, &status );
+          if ( status != SAI__OK ) {
+              nhead = 0;
+          }
+      }
+      QMALLOC( field->fitshead, char, (nhead + 1)*80 );
+      if ( nhead > 0 ) {
+          memcpy( field->fitshead, fitshead, nhead*80 );
+      }
       field->fitsheadsize = nhead;
-
-      /*  Make sure we have an "END" card. NDFs may not add these. */
-      if ( strncmp( fitshead+(80*(nhead-1)), "END     ", 8 ) != 0 ) {
-          QMEMCPY2( fitshead, field->fitshead, char, (nhead + 1)*80,
-                    nhead*80 );
-          strncpy( field->fitshead+(80*nhead), "END     ", 8 );
+      if ( nhead == 0 ||
+           strncmp( field->fitshead+(80*(nhead-1)), "END     ", 8 ) != 0 ) {
+          memset( field->fitshead+(80*nhead), ' ', 80 );
+          memcpy( field->fitshead+(80*nhead), "END", 3 );
           field->fitsheadsize = nhead + 1;
       }
-      else {
-          QMEMCPY2( fitshead, field->fitshead, char, nhead*80, nhead*80 );
-      }
-  }
-  else {
-      char fitshead[80] = "END     ";
-      QMEMCPY( fitshead, field->fitshead, char, 80 );
-      field->fitsheadsize = 1;
   }
 
 
